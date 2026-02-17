@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>The Renaissance Edition — Academic Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&family=Barlow:wght@300;400;500;600;700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* =========================================
+   RESET & TOKENS
+========================================= */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --black:#000000;
+  --ink:#080808;
+  --charcoal:#111111;
+  --panel:#161616;
+  --border:rgba(255,255,255,0.07);
+  --white:#ffffff;
+  --cream:#f0ead8;
+  --gold:#c8a96e;
+  --gold-bright:#e8c97e;
+  --gold-pale:rgba(200,169,110,0.15);
+  --red:#d63031;
+  --red-pale:rgba(214,48,49,0.12);
+  --green:#00b894;
+  --green-pale:rgba(0,184,148,0.12);
+  --muted:rgba(255,255,255,0.38);
+  --faint:rgba(255,255,255,0.06);
+}
+html{scroll-behavior:smooth;font-size:16px;}
+body{
+  background:var(--black);
+  color:var(--white);
+  font-family:'Barlow',sans-serif;
+  font-weight:400;
+  overflow-x:hidden;
+  cursor:none;
+}
+a{color:inherit;text-decoration:none;}
+img{display:block;max-width:100%;}
+
+/* =========================================
+   CUSTOM CURSOR
+========================================= */
+#cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--gold);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,width 0.25s,height 0.25s,background 0.25s;
+  mix-blend-mode:difference;
+}
+#cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(200,169,110,0.6);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.12s ease,width 0.3s,height 0.3s,opacity 0.3s;
+}
+body:hover #cursor-ring{opacity:1;}
+
+/* =========================================
+   NOISE TEXTURE OVERLAY
+========================================= */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9000;opacity:0.5;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--black);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px;}
+
+/* =========================================
+   LOADING SCREEN
+========================================= */
+#loader{
+  position:fixed;inset:0;background:var(--black);
+  z-index:10000;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:2rem;
+  transition:opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.done{opacity:0;visibility:hidden;}
+.loader-text{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(2rem,8vw,6rem);
+  letter-spacing:0.15em;
+  color:var(--gold);
+  overflow:hidden;
+}
+.loader-bar-wrap{width:200px;height:1px;background:rgba(255,255,255,0.1);}
+.loader-bar{height:100%;width:0;background:var(--gold);transition:width 1.6s cubic-bezier(0.4,0,0.2,1);}
+.loader-sub{font-size:0.65rem;letter-spacing:0.3em;color:var(--muted);text-transform:uppercase;}
+
+/* =========================================
+   NAV
+========================================= */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 3rem;height:64px;
+  mix-blend-mode:difference;
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.1rem;letter-spacing:0.2em;color:var(--white);
+}
+.nav-logo span{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:0.75rem;
+  display:block;letter-spacing:0.15em;
+  color:rgba(255,255,255,0.5);margin-top:-2px;
+}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{
+  font-size:0.62rem;font-weight:600;
+  letter-spacing:0.22em;text-transform:uppercase;
+  color:rgba(255,255,255,0.55);
+  transition:color 0.2s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;
+  width:0;height:1px;background:var(--gold);
+  transition:width 0.3s ease;
+}
+.nav-links a:hover{color:var(--white);}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+.nav-links a.active{color:var(--white);}
+.nav-tag{
+  font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:rgba(255,255,255,0.35);
+  border:1px solid rgba(255,255,255,0.12);
+  padding:0.35rem 0.8rem;border-radius:1px;
+}
+
+/* =========================================
+   HERO
+========================================= */
+.hero{
+  height:100vh;min-height:700px;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+  padding:0 3rem 4rem;
+}
+
+/* Animated SVG background pattern */
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 120% 80% at 60% 40%,rgba(200,169,110,0.06) 0%,transparent 55%),
+    radial-gradient(ellipse 60% 60% at 90% 90%,rgba(214,48,49,0.04) 0%,transparent 50%),
+    radial-gradient(ellipse 80% 60% at 10% 10%,rgba(0,184,148,0.03) 0%,transparent 50%),
+    var(--black);
+  animation:bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse{
+  from{filter:brightness(1);}
+  to{filter:brightness(1.06);}
+}
+
+/* Large decorative number */
+.hero-bg-num{
+  position:absolute;right:-2%;top:50%;transform:translateY(-50%);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(20rem,40vw,52rem);
+  line-height:1;color:rgba(255,255,255,0.018);
+  user-select:none;pointer-events:none;
+  letter-spacing:-0.05em;
+}
+
+/* Animated grid lines in background */
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);
+}
+
+/* Vertical text side label */
+.hero-side-label{
+  position:absolute;left:0;top:50%;transform:translateY(-50%) rotate(-90deg);
+  transform-origin:center center;
+  font-size:0.55rem;letter-spacing:0.35em;text-transform:uppercase;
+  color:rgba(255,255,255,0.2);white-space:nowrap;
+  margin-left:-5rem;
+}
+
+/* Hero content */
+.hero-tag{
+  font-size:0.6rem;font-weight:600;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;
+  animation:fadeUp 0.8s 1.8s both ease;
+}
+.hero-tag::before{content:'';width:32px;height:1px;background:var(--gold);}
+
+.hero-title-wrap{
+  overflow:hidden;margin-bottom:0.5rem;
+}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(5rem,14vw,16rem);
+  line-height:0.88;letter-spacing:0.02em;
+  color:var(--white);
+  animation:slideUp 0.9s 1.9s both cubic-bezier(0.22,1,0.36,1);
+}
+.hero-title-italic{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-weight:300;
+  font-size:clamp(3rem,9vw,10rem);
+  color:var(--gold);line-height:1;
+  animation:slideUp 0.9s 2.05s both cubic-bezier(0.22,1,0.36,1);
+}
+
+.hero-bottom{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-top:3rem;padding-top:2rem;
+  border-top:1px solid rgba(255,255,255,0.08);
+  animation:fadeUp 0.8s 2.2s both ease;
+}
+.hero-stats{display:flex;gap:3.5rem;}
+.hero-stat-n{
+  font-family:'DM Mono',monospace;
+  font-size:2.4rem;font-weight:300;color:var(--white);line-height:1;
+}
+.hero-stat-n sub{font-size:1.1rem;opacity:0.5;vertical-align:super;}
+.hero-stat-l{
+  font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--muted);margin-top:0.3rem;
+}
+.hero-cta{
+  font-size:0.65rem;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--black);background:var(--gold);
+  padding:0.85rem 2rem;border:none;cursor:none;
+  transition:background 0.2s,transform 0.2s;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+}
+.hero-cta:hover{background:var(--gold-bright);transform:translateY(-2px);}
+
+.hero-scroll-indicator{
+  position:absolute;right:3rem;bottom:4rem;
+  display:flex;flex-direction:column;align-items:center;gap:0.5rem;
+  animation:fadeIn 1s 2.5s both;
+}
+.scroll-line{
+  width:1px;height:60px;
+  background:linear-gradient(to bottom,transparent,var(--gold));
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{opacity:0.4;transform:scaleY(0.8);}50%{opacity:1;transform:scaleY(1);}}
+.scroll-txt{
+  font-size:0.5rem;letter-spacing:0.3em;color:var(--muted);
+  text-transform:uppercase;writing-mode:vertical-rl;
+}
+
+/* Status badge */
+.hero-status{
+  position:absolute;top:4rem;right:3rem;
+  display:flex;align-items:center;gap:0.6rem;
+  font-size:0.6rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--green);
+  border:1px solid rgba(0,184,148,0.3);
+  padding:0.5rem 1rem;background:rgba(0,184,148,0.06);
+  animation:fadeIn 0.6s 2.4s both;
+}
+.status-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--green);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* Keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideUp{from{transform:translateY(110%);}to{transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* =========================================
+   TICKER STRIP
+========================================= */
+.ticker{
+  height:44px;background:var(--gold);
+  display:flex;align-items:center;overflow:hidden;
+  position:relative;border-top:none;border-bottom:none;
+}
+.ticker-track{
+  display:flex;align-items:center;gap:0;
+  animation:tickerMove 30s linear infinite;
+  white-space:nowrap;
+}
+.ticker-track:hover{animation-play-state:paused;}
+@keyframes tickerMove{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.ticker-item{
+  display:flex;align-items:center;gap:2.5rem;
+  padding:0 2.5rem;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1rem;letter-spacing:0.15em;
+  color:var(--black);white-space:nowrap;
+}
+.ticker-dot{width:5px;height:5px;background:rgba(0,0,0,0.3);border-radius:50%;flex-shrink:0;}
+
+/* =========================================
+   SECTION BASE
+========================================= */
+.section{
+  padding:8rem 3rem;position:relative;overflow:hidden;
+}
+.s-eyebrow{
+  font-size:0.58rem;font-weight:700;letter-spacing:0.3em;
+  text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;
+}
+.s-eyebrow .num{
+  font-family:'DM Mono',monospace;font-size:0.55rem;
+  color:rgba(255,255,255,0.2);
+}
+.s-eyebrow::before{content:'';width:24px;height:1px;background:var(--gold);opacity:0.7;}
+.s-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3rem,7vw,7rem);
+  line-height:0.92;letter-spacing:0.03em;
+  color:var(--white);
+}
+.s-title em{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-weight:300;color:var(--gold);
+  font-size:0.85em;
+}
+
+/* Reveal animation */
+.reveal{opacity:0;transform:translateY(40px);}
+.reveal.up{transform:translateY(40px);}
+.reveal.left{transform:translateX(-40px);}
+.reveal.right{transform:translateX(40px);}
+.reveal.scale{transform:scale(0.96);}
+.reveal.visible{
+  opacity:1;transform:none;
+  transition:opacity 0.8s cubic-bezier(0.22,1,0.36,1),
+             transform 0.8s cubic-bezier(0.22,1,0.36,1);
+}
+.delay-1{transition-delay:0.1s!important;}
+.delay-2{transition-delay:0.2s!important;}
+.delay-3{transition-delay:0.3s!important;}
+.delay-4{transition-delay:0.4s!important;}
+.delay-5{transition-delay:0.5s!important;}
+
+/* =========================================
+   COMMAND GRID — §01
+========================================= */
+.cmd-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr 1fr;
+  grid-template-rows:auto auto;
+  gap:1px;background:var(--border);
+  margin-top:3rem;
+}
+.cmd-card{
+  background:var(--charcoal);
+  padding:2rem 1.8rem;position:relative;overflow:hidden;
+  transition:background 0.3s;
+}
+.cmd-card:hover{background:#1c1c1c;}
+.cmd-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(200,169,110,0.04) 0%,transparent 60%);
+  opacity:0;transition:opacity 0.3s;
+}
+.cmd-card:hover::before{opacity:1;}
+
+/* Span cards */
+.span-2{grid-column:span 2;}
+.span-3{grid-column:span 3;}
+.span-4{grid-column:span 4;}
+.tall{grid-row:span 2;}
+
+.c-label{
+  font-size:0.55rem;font-weight:700;letter-spacing:0.22em;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:0.9rem;
+}
+.c-val{
+  font-family:'DM Mono',monospace;
+  font-size:3rem;font-weight:300;line-height:1;
+  color:var(--white);
+}
+.c-val .unit{font-size:1.4rem;opacity:0.45;margin-left:1px;}
+.c-val-lg{font-size:4.5rem;}
+.c-val-sm{font-size:1.8rem;}
+.c-sub{
+  font-size:0.65rem;color:var(--muted);
+  margin-top:0.6rem;line-height:1.5;
+}
+.c-badge{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  font-size:0.55rem;font-weight:700;letter-spacing:0.14em;
+  text-transform:uppercase;padding:0.3rem 0.7rem;border-radius:1px;
+  margin-top:0.7rem;
+}
+.badge-gold{background:var(--gold-pale);color:var(--gold-bright);border:1px solid rgba(200,169,110,0.25);}
+.badge-green{background:var(--green-pale);color:#00d6a8;border:1px solid rgba(0,184,148,0.25);}
+.badge-red{background:var(--red-pale);color:#ff6b6b;border:1px solid rgba(214,48,49,0.25);}
+
+/* Progress bar */
+.prog{height:2px;background:rgba(255,255,255,0.06);margin-top:1rem;border-radius:1px;overflow:hidden;}
+.prog-inner{height:100%;transition:width 1.8s cubic-bezier(0.4,0,0.2,1);}
+.pg-gold{background:linear-gradient(90deg,var(--gold),var(--gold-bright));}
+.pg-green{background:linear-gradient(90deg,#00b894,#00d6a8);}
+.pg-red{background:linear-gradient(90deg,#d63031,#ff7675);}
+
+/* Accent line on left of card */
+.acc-gold{border-left:2px solid var(--gold);}
+.acc-green{border-left:2px solid var(--green);}
+.acc-red{border-left:2px solid var(--red);}
+
+/* Large decorative text inside card */
+.card-ghost-text{
+  position:absolute;right:-0.5rem;bottom:-1.5rem;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:7rem;color:rgba(255,255,255,0.025);
+  letter-spacing:0.02em;pointer-events:none;user-select:none;
+  line-height:1;
+}
+
+/* =========================================
+   GROWTH SECTION — §02
+========================================= */
+.growth-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:var(--border);
+  margin-top:3rem;
+}
+.growth-left{background:var(--charcoal);padding:2.5rem;}
+.growth-right{background:var(--charcoal);padding:2.5rem;}
+
+.sem-row{
+  padding:1.5rem 0;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.sem-row:last-child{border-bottom:none;}
+.sem-header{display:flex;justify-content:space-between;align-items:baseline;}
+.sem-name{
+  font-size:0.6rem;font-weight:700;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--muted);
+}
+.sem-pct{
+  font-family:'DM Mono',monospace;font-size:1.5rem;font-weight:300;
+}
+.sem-detail{
+  font-size:0.7rem;color:rgba(255,255,255,0.3);
+  margin-top:0.2rem;
+}
+.growth-arrow{
+  font-size:0.68rem;font-weight:700;
+  display:inline-flex;align-items:center;gap:0.3rem;
+  margin-top:0.3rem;
+}
+.up{color:#00d6a8;} .dn{color:#ff6b6b;}
+
+/* Formula box */
+.formula-box{
+  margin-top:1.5rem;padding:1.2rem 1.4rem;
+  background:rgba(200,169,110,0.06);
+  border:1px solid rgba(200,169,110,0.15);
+  border-left:2px solid var(--gold);
+}
+.formula-box code{
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  color:rgba(255,255,255,0.5);line-height:1.9;display:block;
+}
+.formula-box code .hl{color:var(--gold-bright);}
+.formula-box code .result{color:#00d6a8;font-weight:500;}
+
+/* =========================================
+   DOMAIN SECTION — §03
+========================================= */
+.domain-grid{
+  display:grid;
+  grid-template-columns:1.2fr 0.8fr;
+  gap:1px;background:var(--border);
+  margin-top:3rem;
+}
+.domain-left{background:var(--charcoal);}
+.domain-right{
+  display:grid;grid-template-rows:1fr 1fr;
+  gap:1px;background:var(--border);
+}
+.domain-chart-wrap{padding:2.5rem;position:relative;}
+.domain-table-wrap{background:var(--charcoal);padding:2rem;}
+
+/* Domain table */
+.dtbl{width:100%;border-collapse:collapse;}
+.dtbl thead tr{border-bottom:1px solid rgba(255,255,255,0.07);}
+.dtbl th{
+  font-size:0.52rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(255,255,255,0.25);padding:0 0 0.7rem;text-align:left;
+  font-weight:600;
+}
+.dtbl tbody tr{
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  transition:background 0.15s;
+}
+.dtbl tbody tr:hover{background:rgba(255,255,255,0.02);}
+.dtbl td{
+  padding:0.75rem 0;font-size:0.75rem;
+  color:rgba(255,255,255,0.65);vertical-align:middle;
+}
+.dtbl td:first-child{color:var(--white);font-weight:600;}
+.dtbl .mono{font-family:'DM Mono',monospace;font-size:0.68rem;}
+.dtbl tr.fin td{background:rgba(200,169,110,0.04);}
+.dtbl tr.fin td:first-child{color:var(--gold-bright);}
+
+/* Domain score bars */
+.bar-mini{
+  width:60px;height:3px;background:rgba(255,255,255,0.07);
+  border-radius:1px;overflow:hidden;display:inline-block;vertical-align:middle;
+  margin-right:0.4rem;
+}
+.bar-mini-fill{height:100%;border-radius:1px;transition:width 1.5s ease;}
+.bm-gold{background:var(--gold);}
+.bm-green{background:var(--green);}
+.bm-red{background:#d63031;}
+
+/* Sem cards in domain-right */
+.sem-card{background:var(--charcoal);padding:1.8rem 2rem;}
+.sem-card-header{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  margin-bottom:1.2rem;
+}
+.sem-card-title{
+  font-family:'Bebas Neue',sans-serif;font-size:3.5rem;
+  line-height:1;color:var(--white);letter-spacing:0.03em;
+}
+.sem-card-sub{
+  font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);margin-top:0.2rem;
+}
+
+/* =========================================
+   DISTINCTION SECTION — §04
+========================================= */
+.dist-layout{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:1px;background:var(--border);margin-top:3rem;
+}
+.dist-main{
+  grid-column:span 2;background:var(--charcoal);padding:2.5rem;
+}
+.dist-side{background:var(--charcoal);padding:2rem;}
+
+.big-gauge-wrap{position:relative;height:260px;margin-bottom:1.5rem;}
+
+/* Band classification list */
+.band-list{display:flex;flex-direction:column;gap:0.5rem;}
+.band-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:0.75rem 1rem;border-left:2px solid transparent;
+  transition:all 0.2s;
+}
+.band-item:hover{background:rgba(255,255,255,0.03);}
+.band-item.active-band{
+  border-left-color:var(--gold);
+  background:rgba(200,169,110,0.06);
+}
+.band-name{font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.7);}
+.band-name.active-band-text{color:var(--gold-bright);}
+.band-range{
+  font-family:'DM Mono',monospace;font-size:0.65rem;
+  color:rgba(255,255,255,0.3);
+}
+
+/* Subject chips */
+.chip-grid{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem;}
+.schip{
+  font-family:'DM Mono',monospace;font-size:0.62rem;
+  padding:0.28rem 0.6rem;border:1px solid rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.4);transition:all 0.2s;
+}
+.schip.hi{border-color:rgba(0,184,148,0.3);color:#00d6a8;}
+.schip.lo{border-color:rgba(214,48,49,0.25);color:#ff7675;}
+.schip.fin{border-color:rgba(200,169,110,0.35);color:var(--gold-bright);}
+
+/* =========================================
+   CONSISTENCY SECTION — §05
+========================================= */
+.consist-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:1px;background:var(--border);margin-top:3rem;
+}
+.consist-wide{
+  grid-column:span 3;background:var(--charcoal);padding:2.5rem;
+}
+.consist-card{background:var(--charcoal);padding:2rem;}
+.consist-chart-wrap{height:200px;margin-top:1rem;}
+
+/* Big number with decoration */
+.stat-display{position:relative;display:inline-block;}
+.stat-display .big-n{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:5rem;color:var(--white);line-height:1;letter-spacing:0.02em;
+}
+.stat-display .big-n .accent{color:var(--gold);}
+.stat-display .annotation{
+  position:absolute;top:0.5rem;right:-3.5rem;
+  font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;
+  border-left:1px solid rgba(255,255,255,0.15);padding-left:0.5rem;
+}
+
+/* Score dot grid */
+.dot-grid{
+  display:flex;flex-wrap:wrap;gap:4px;margin-top:1rem;
+}
+.dot{
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:0.5rem;font-weight:500;
+  border-radius:1px;color:var(--black);
+  transition:transform 0.2s;cursor:none;
+}
+.dot:hover{transform:scale(1.2);}
+.dot-a{background:#00b894;}
+.dot-b{background:var(--gold);}
+.dot-c{background:rgba(214,48,49,0.7);}
+
+/* =========================================
+   INSIGHTS SECTION — §06
+========================================= */
+.insights-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1px;background:var(--border);margin-top:3rem;
+}
+.insight-panel{background:var(--charcoal);padding:2.5rem;}
+
+.insight-entry{
+  padding:1.4rem 0;border-bottom:1px solid rgba(255,255,255,0.05);
+  display:flex;gap:1.2rem;
+  transition:background 0.15s;
+}
+.insight-entry:hover{background:rgba(255,255,255,0.015);margin:0 -2.5rem;padding-left:2.5rem;padding-right:2.5rem;}
+.insight-entry:last-child{border-bottom:none;}
+.in-num{
+  font-family:'DM Mono',monospace;font-size:0.58rem;
+  color:var(--gold);min-width:1.5rem;padding-top:0.15rem;flex-shrink:0;
+}
+.in-body{font-size:0.8rem;line-height:1.7;color:rgba(255,255,255,0.6);}
+.in-body strong{color:var(--white);font-weight:600;}
+
+/* Quote block */
+.quote-block{
+  margin-top:2rem;padding:1.5rem 1.8rem;
+  border:1px solid rgba(200,169,110,0.18);
+  background:rgba(200,169,110,0.04);
+  position:relative;overflow:hidden;
+}
+.quote-block::before{
+  content:'"';
+  position:absolute;top:-1.5rem;left:0.8rem;
+  font-family:'Cormorant Garamond',serif;
+  font-size:8rem;line-height:1;
+  color:rgba(200,169,110,0.08);pointer-events:none;
+}
+.quote-text{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:1.25rem;font-weight:300;
+  line-height:1.55;color:var(--cream);
+  position:relative;z-index:1;
+}
+.quote-attr{
+  font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--muted);margin-top:0.75rem;
+}
+
+/* Priority actions */
+.priority-list{display:flex;flex-direction:column;gap:0.75rem;margin-top:1.2rem;}
+.priority-item{
+  display:flex;align-items:flex-start;gap:0.85rem;
+  padding:1rem 1.2rem;
+  border:1px solid rgba(255,255,255,0.05);
+  transition:border-color 0.2s,background 0.2s;
+}
+.priority-item:hover{border-color:rgba(200,169,110,0.2);background:rgba(200,169,110,0.03);}
+.pi-icon{
+  font-size:0.7rem;min-width:1.2rem;padding-top:0.1rem;flex-shrink:0;
+}
+.pi-text{font-size:0.78rem;color:rgba(255,255,255,0.65);line-height:1.5;}
+
+/* Summary stat grid */
+.summary-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--border);margin-top:1.5rem;
+}
+.sg-cell{
+  background:var(--panel);padding:1.2rem 1.4rem;
+  transition:background 0.2s;
+}
+.sg-cell:hover{background:#1a1a1a;}
+.sg-n{
+  font-family:'DM Mono',monospace;font-size:1.6rem;font-weight:300;
+  color:var(--white);line-height:1;
+}
+.sg-l{
+  font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--muted);margin-top:0.3rem;
+}
+
+/* =========================================
+   DIVIDER WITH TEXT
+========================================= */
+.section-divider{
+  display:flex;align-items:center;gap:2rem;
+  padding:0 3rem;margin:0;
+  border-top:1px solid rgba(255,255,255,0.05);
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  height:56px;
+}
+.divider-inner{
+  display:flex;align-items:center;gap:1.5rem;
+  overflow:hidden;white-space:nowrap;
+}
+.div-item{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:0.85rem;letter-spacing:0.2em;color:rgba(255,255,255,0.15);
+  display:flex;align-items:center;gap:1.5rem;
+}
+.div-item::after{content:'◆';font-size:0.3rem;color:var(--gold);opacity:0.5;}
+
+/* =========================================
+   FOOTER
+========================================= */
+footer{
+  padding:3rem;border-top:1px solid rgba(255,255,255,0.06);
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  align-items:center;gap:2rem;
+}
+.foot-logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.3rem;letter-spacing:0.2em;color:var(--white);
+}
+.foot-logo span{
+  display:block;font-family:'Cormorant Garamond',serif;
+  font-style:italic;font-size:0.75rem;letter-spacing:0.1em;
+  color:var(--muted);font-weight:300;margin-top:-2px;
+}
+.foot-center{
+  text-align:center;font-size:0.62rem;letter-spacing:0.12em;
+  color:var(--muted);line-height:1.8;
+}
+.foot-right{
+  text-align:right;font-size:0.58rem;letter-spacing:0.12em;
+  color:rgba(255,255,255,0.2);line-height:1.8;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+@media(max-width:900px){
+  nav .nav-links{display:none;}
+  .cmd-grid{grid-template-columns:1fr 1fr;}
+  .span-2,.span-3,.span-4{grid-column:span 2;}
+  .growth-wrap,.domain-grid,.dist-layout,
+  .consist-grid,.insights-wrap{grid-template-columns:1fr;}
+  .consist-wide{grid-column:span 1;}
+  .dist-main{grid-column:span 1;}
+  .domain-right{grid-template-rows:auto auto;}
+  footer{grid-template-columns:1fr;text-align:center;}
+  .foot-right{text-align:center;}
+  .section{padding:5rem 1.5rem;}
+  .hero{padding:0 1.5rem 4rem;}
+  nav{padding:0 1.5rem;}
+  .section-divider{padding:0 1.5rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ================================================
+     LOADER
+================================================ -->
+<div id="loader">
+  <div class="loader-text" id="loader-text">RENAISSANCE</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+  <div class="loader-sub">Academic Performance Intelligence · Initialising</div>
+</div>
+
+<!-- ================================================
+     NAV
+================================================ -->
+<nav id="main-nav">
+  <div class="nav-logo">
+    RENAISSANCE
+    <span>Academic Intelligence · MBA '25</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#command" class="active">Command</a></li>
+    <li><a href="#growth">Growth</a></li>
+    <li><a href="#domains">Domains</a></li>
+    <li><a href="#distinction">Distinction</a></li>
+    <li><a href="#consistency">Consistency</a></li>
+    <li><a href="#insights">Intelligence</a></li>
+  </ul>
+  <div class="nav-tag">Winter '25</div>
+</nav>
+
+<!-- ================================================
+     HERO
+================================================ -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-bg-num">79</div>
+  <div class="hero-side-label">Academic Performance Intelligence System — MBA Program 2024–25</div>
+
+  <div class="hero-status">
+    <span class="status-dot"></span>
+    Distinction Track · Active
+  </div>
+
+  <div style="position:relative;z-index:2;">
+    <div class="hero-tag">Academic Performance Intelligence System</div>
+
+    <div class="hero-title-wrap">
+      <div class="hero-title">THE</div>
+    </div>
+    <div class="hero-title-wrap">
+      <div class="hero-title-italic">Renaissance</div>
+    </div>
+    <div class="hero-title-wrap">
+      <div class="hero-title">EDITION</div>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-n">79<sub>.67%</sub></div>
+          <div class="hero-stat-l">Overall Percentage</div>
+        </div>
+        <div>
+          <div class="hero-stat-n">8<sub>.39</sub></div>
+          <div class="hero-stat-l">CGPA / 10</div>
+        </div>
+        <div>
+          <div class="hero-stat-n" style="color:var(--gold);">1<sub>.0079</sub></div>
+          <div class="hero-stat-l">Finance Excellence Index</div>
+        </div>
+        <div>
+          <div class="hero-stat-n" style="color:#00d6a8;">+10<sub>.73%</sub></div>
+          <div class="hero-stat-l">Semester Growth</div>
+        </div>
+      </div>
+      <button class="hero-cta" onclick="document.getElementById('command').scrollIntoView({behavior:'smooth'})">
+        View Full Report
+      </button>
+    </div>
+  </div>
+
+  <div class="hero-scroll-indicator">
+    <div class="scroll-line"></div>
+    <div class="scroll-txt">Scroll</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker">
+    <span class="ticker-item">OVERALL 79.67%<span class="ticker-dot"></span></span>
+    <span class="ticker-item">DISTINCTION SECURED<span class="ticker-dot"></span></span>
+    <span class="ticker-item">CGPA 8.39 / 10<span class="ticker-dot"></span></span>
+    <span class="ticker-item">FINANCE EXCELLENCE INDEX 1.0079<span class="ticker-dot"></span></span>
+    <span class="ticker-item">SEMESTER GROWTH +10.73%<span class="ticker-dot"></span></span>
+    <span class="ticker-item">FINANCE OUTPERFORMANCE CONFIRMED<span class="ticker-dot"></span></span>
+    <span class="ticker-item">CONSISTENCY σ ±7.09<span class="ticker-dot"></span></span>
+    <span class="ticker-item">12 SUBJECTS TRACKED<span class="ticker-dot"></span></span>
+    <span class="ticker-item">OVERALL 79.67%<span class="ticker-dot"></span></span>
+    <span class="ticker-item">DISTINCTION SECURED<span class="ticker-dot"></span></span>
+    <span class="ticker-item">CGPA 8.39 / 10<span class="ticker-dot"></span></span>
+    <span class="ticker-item">FINANCE EXCELLENCE INDEX 1.0079<span class="ticker-dot"></span></span>
+    <span class="ticker-item">SEMESTER GROWTH +10.73%<span class="ticker-dot"></span></span>
+    <span class="ticker-item">FINANCE OUTPERFORMANCE CONFIRMED<span class="ticker-dot"></span></span>
+    <span class="ticker-item">CONSISTENCY σ ±7.09<span class="ticker-dot"></span></span>
+    <span class="ticker-item">12 SUBJECTS TRACKED<span class="ticker-dot"></span></span>
+  </div>
+</div>
+
+<!-- ================================================
+     §01 — ACADEMIC COMMAND CENTER
+================================================ -->
+<section class="section" id="command">
+  <div class="reveal up">
+    <div class="s-eyebrow"><span class="num">01</span> Academic Command Center</div>
+    <h2 class="s-title">THE BIG <em>Picture</em></h2>
+  </div>
+
+  <div class="cmd-grid">
+    <!-- Overall % — tall left -->
+    <div class="cmd-card tall acc-gold reveal left delay-1">
+      <div class="c-label">Overall Percentage</div>
+      <div class="c-val c-val-lg">79<span class="unit">.67%</span></div>
+      <div class="prog" style="margin-top:1.2rem;"><div class="prog-inner pg-gold" data-width="79.67"></div></div>
+      <div class="c-sub">729 marks obtained from 915 attempted across 2 active semesters</div>
+      <div class="c-badge badge-green"><span class="status-dot" style="width:5px;height:5px;"></span>Distinction Track</div>
+      <div class="card-ghost-text">79%</div>
+    </div>
+
+    <!-- CGPA -->
+    <div class="cmd-card reveal up delay-1">
+      <div class="c-label">Cumulative GPA</div>
+      <div class="c-val">8<span class="unit">.39</span></div>
+      <div class="c-sub">10-pt scale · Standard 9.5 denominator</div>
+      <div class="prog"><div class="prog-inner pg-gold" data-width="83.9"></div></div>
+    </div>
+
+    <!-- Distinction Status -->
+    <div class="cmd-card acc-green reveal up delay-2">
+      <div class="c-label">Distinction Status</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:2rem;color:#00d6a8;line-height:1.1;margin:0.4rem 0 0.6rem;">
+        On Track ✦
+      </div>
+      <div class="c-badge badge-green">+4.67pp above threshold</div>
+      <div class="c-sub" style="margin-top:0.6rem;">Current 79.67% vs target 75.00%</div>
+      <div class="prog"><div class="prog-inner pg-green" data-width="79.67"></div></div>
+    </div>
+
+    <!-- FEI — spans 2 -->
+    <div class="cmd-card span-2 acc-gold reveal right delay-2">
+      <div class="c-label">Finance Excellence Index</div>
+      <div style="display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;">
+        <div class="c-val" style="color:var(--gold-bright);">1<span class="unit">.0079</span></div>
+        <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;color:var(--gold);margin-bottom:0.2rem;">Finance Outperformance Confirmed</div>
+      </div>
+      <div class="c-sub">FEI = Finance Avg (81.36%) ÷ Overall Avg (80.73%) — Any value above 1.0 confirms domain specialisation</div>
+      <div class="card-ghost-text">FEI</div>
+    </div>
+
+    <!-- Sem 1 -->
+    <div class="cmd-card reveal up delay-2">
+      <div class="c-label">Semester I · Completed</div>
+      <div class="c-val c-val-sm" style="color:#00d6a8;">76.83%</div>
+      <div class="c-sub">461 / 600 · 6 subjects</div>
+      <div class="prog"><div class="prog-inner pg-green" data-width="76.83"></div></div>
+      <div class="c-badge badge-green" style="margin-top:0.6rem;">✓ Full Result</div>
+    </div>
+
+    <!-- Sem 2 -->
+    <div class="cmd-card reveal up delay-3">
+      <div class="c-label">Semester II · In Progress</div>
+      <div class="c-val c-val-sm" style="color:var(--gold-bright);">85.08%</div>
+      <div class="c-sub">268 / 315 · CIA phase only</div>
+      <div class="prog"><div class="prog-inner pg-gold" data-width="85.08"></div></div>
+      <div class="c-badge badge-gold" style="margin-top:0.6rem;">End-Sem Pending</div>
+    </div>
+
+    <!-- Semester Growth — spans 2 -->
+    <div class="cmd-card span-2" style="background:linear-gradient(135deg,var(--charcoal),rgba(0,184,148,0.06));border-bottom:2px solid rgba(0,184,148,0.3);" class="reveal right delay-3">
+      <div class="c-label">Semester-on-Semester Growth</div>
+      <div class="c-val" style="color:#00d6a8;">+10<span class="unit">.73%</span></div>
+      <div class="c-sub">Sem I (76.83%) → Sem II (85.08%) · Ascending trajectory confirmed · Goal: every trimester above previous</div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <div class="divider-inner">
+    <span class="div-item">Overall 79.67%</span>
+    <span class="div-item">CGPA 8.39</span>
+    <span class="div-item">Finance Excellence</span>
+    <span class="div-item">+10.73% Growth</span>
+    <span class="div-item">12 Subjects</span>
+    <span class="div-item">Distinction Secured</span>
+    <span class="div-item">MBA 2024–25</span>
+    <span class="div-item">Winter Edition</span>
+  </div>
+</div>
+
+<!-- ================================================
+     §02 — GROWTH TRACKER
+================================================ -->
+<section class="section" id="growth">
+  <div class="reveal up">
+    <div class="s-eyebrow"><span class="num">02</span> Semester Growth Tracker</div>
+    <h2 class="s-title">ASCENDING <em>Trajectory</em></h2>
+  </div>
+
+  <div class="growth-wrap">
+    <div class="growth-left reveal left">
+      <!-- Chart -->
+      <div class="c-label" style="margin-bottom:1rem;">Performance vs Distinction Threshold (75%)</div>
+      <div style="height:300px;position:relative;">
+        <canvas id="growthChart"></canvas>
+      </div>
+
+      <!-- Formula -->
+      <div class="formula-box reveal up delay-2">
+        <div class="c-label" style="margin-bottom:0.5rem;">Growth Calculation</div>
+        <code>G% = ((Current − Previous) ÷ Previous) × 100</code>
+        <code>   = ((<span class="hl">85.08</span> − <span class="hl">76.83</span>) ÷ <span class="hl">76.83</span>) × 100</code>
+        <code class="result">   = +10.73% ↑ Ascending</code>
+      </div>
+    </div>
+
+    <div class="growth-right reveal right">
+      <div class="c-label" style="margin-bottom:0.5rem;">Semester Breakdown</div>
+
+      <div class="sem-row">
+        <div class="sem-header">
+          <div>
+            <div class="sem-name">Semester I · Complete</div>
+            <div class="sem-detail">6 subjects · CIA1 + CIA2 + CIA3 + CP + EndSem · All components final</div>
+          </div>
+          <div class="sem-pct">76.83%</div>
+        </div>
+        <div class="prog" style="margin-top:0.75rem;"><div class="prog-inner pg-gold" data-width="76.83"></div></div>
+        <div class="c-badge badge-green" style="margin-top:0.5rem;">✓ Distinction achieved</div>
+      </div>
+
+      <div class="sem-row">
+        <div class="sem-header">
+          <div>
+            <div class="sem-name">Semester II · CIA Phase</div>
+            <div class="sem-detail">6 subjects · CIA1 + CIA2 + CIA3 recorded · End-Sem awaited</div>
+          </div>
+          <div class="sem-pct" style="color:var(--gold-bright);">85.08%</div>
+        </div>
+        <div class="growth-arrow up">▲ +10.73% from Sem I</div>
+        <div class="prog" style="margin-top:0.75rem;"><div class="prog-inner pg-green" data-width="85.08"></div></div>
+        <div class="c-badge badge-gold" style="margin-top:0.5rem;">Strong CIA momentum</div>
+      </div>
+
+      <!-- Goal status -->
+      <div style="margin-top:1.5rem;padding:1.2rem 1.4rem;background:rgba(0,184,148,0.06);border:1px solid rgba(0,184,148,0.15);border-left:2px solid var(--green);">
+        <div class="c-label" style="margin-bottom:0.4rem;">Strategic Goal Status</div>
+        <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);line-height:1.6;">
+          Goal: <strong style="color:var(--white);">Each semester must exceed the previous.</strong><br/>
+          Sem I (76.83%) → Sem II (85.08%) → <span style="color:#00d6a8;font-weight:600;">Goal Achieved ✓</span>
+        </div>
+      </div>
+
+      <!-- Mini sparkline bars -->
+      <div style="margin-top:1.5rem;">
+        <div class="c-label" style="margin-bottom:0.6rem;">Growth Visual</div>
+        <div style="display:flex;align-items:flex-end;gap:6px;height:60px;">
+          <div style="flex:1;background:rgba(200,169,110,0.4);height:60%;border-radius:1px 1px 0 0;position:relative;">
+            <span style="position:absolute;top:-1.3rem;left:50%;transform:translateX(-50%);font-size:0.55rem;color:var(--muted);white-space:nowrap;">76.83%</span>
+          </div>
+          <div style="flex:1;background:#00b894;height:100%;border-radius:1px 1px 0 0;position:relative;">
+            <span style="position:absolute;top:-1.3rem;left:50%;transform:translateX(-50%);font-size:0.55rem;color:#00d6a8;white-space:nowrap;">85.08%</span>
+          </div>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,0.07);margin-top:0;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================
+     §03 — DOMAIN STRENGTH
+================================================ -->
+<section class="section" id="domains">
+  <div class="reveal up">
+    <div class="s-eyebrow"><span class="num">03</span> Domain Strength Analysis</div>
+    <h2 class="s-title">DOMAIN <em>Mastery</em></h2>
+  </div>
+
+  <div class="domain-grid">
+    <div class="domain-left reveal left">
+      <div class="domain-chart-wrap">
+        <div class="c-label" style="margin-bottom:1rem;">Domain Radar — All Five Disciplines</div>
+        <div style="height:320px;position:relative;">
+          <canvas id="radarChart"></canvas>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem;">
+          <span class="schip fin">Finance ★ 81.36%</span>
+          <span class="schip hi">Operations 92.73%</span>
+          <span class="schip hi">Marketing 89.09%</span>
+          <span class="schip">Analytics 79.91%</span>
+          <span class="schip lo">HR 74.39% ↓</span>
+        </div>
+      </div>
+
+      <div style="background:var(--panel);padding:2rem;margin:1px 0 0;border-top:1px solid var(--border);">
+        <div class="c-label" style="margin-bottom:0.8rem;">Domain Score Matrix</div>
+        <table class="dtbl">
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Avg Score</th>
+              <th>vs Overall</th>
+              <th>Subjects</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Operations</td>
+              <td class="mono" style="color:#00d6a8;">92.73%</td>
+              <td class="up mono">▲ +12.0pp</td>
+              <td class="mono" style="color:var(--muted);">OM</td>
+            </tr>
+            <tr>
+              <td>Marketing</td>
+              <td class="mono" style="color:#00d6a8;">89.09%</td>
+              <td class="up mono">▲ +8.3pp</td>
+              <td class="mono" style="color:var(--muted);">MM</td>
+            </tr>
+            <tr class="fin">
+              <td>Finance ★</td>
+              <td class="mono" style="color:var(--gold-bright);">81.36%</td>
+              <td class="mono" style="color:var(--gold);">▲ +0.6pp</td>
+              <td class="mono" style="color:var(--muted);">ACC · ECO · FM</td>
+            </tr>
+            <tr>
+              <td>Analytics</td>
+              <td class="mono">79.91%</td>
+              <td class="mono" style="color:var(--muted);">≈ −0.8pp</td>
+              <td class="mono" style="color:var(--muted);">MDBS · STATS · BA · MS</td>
+            </tr>
+            <tr>
+              <td style="color:#ff7675;">HR / People</td>
+              <td class="mono" style="color:#ff7675;">74.39%</td>
+              <td class="dn mono">▼ −6.3pp</td>
+              <td class="mono" style="color:var(--muted);">POM · OB · HRM</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="domain-right">
+      <!-- Sem 1 card -->
+      <div class="sem-card reveal right">
+        <div class="sem-card-header">
+          <div>
+            <div style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem;">Semester I · Completed</div>
+            <div class="sem-card-title">76.83<span style="font-size:1.5rem;opacity:0.4">%</span></div>
+            <div class="sem-card-sub">461 / 600</div>
+          </div>
+          <div class="c-badge badge-green">Final</div>
+        </div>
+        <table class="dtbl">
+          <thead><tr><th>Subject</th><th>Domain</th><th>Score</th></tr></thead>
+          <tbody>
+            <tr><td>MDBS</td><td class="mono" style="color:var(--muted);">Analytics</td><td class="mono" style="color:#00d6a8;">85.0%</td></tr>
+            <tr><td>POM</td><td class="mono" style="color:var(--muted);">HR</td><td class="mono" style="color:#ff7675;">72.0%</td></tr>
+            <tr class="fin"><td>ACC ★</td><td class="mono" style="color:var(--muted);">Finance</td><td class="mono" style="color:var(--gold-bright);">81.0%</td></tr>
+            <tr class="fin"><td>ECO ★</td><td class="mono" style="color:var(--muted);">Finance</td><td class="mono" style="color:#ff7675;">74.0%</td></tr>
+            <tr><td>OB</td><td class="mono" style="color:var(--muted);">HR</td><td class="mono" style="color:#ff7675;">73.0%</td></tr>
+            <tr><td>STATS</td><td class="mono" style="color:var(--muted);">Analytics</td><td class="mono">76.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sem 2 card -->
+      <div class="sem-card reveal right delay-2" style="border-top:1px solid var(--border);">
+        <div class="sem-card-header">
+          <div>
+            <div style="font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3rem;">Semester II · CIA Phase</div>
+            <div class="sem-card-title" style="color:var(--gold-bright);">85.08<span style="font-size:1.5rem;opacity:0.4">%</span></div>
+            <div class="sem-card-sub">268 / 315</div>
+          </div>
+          <div class="c-badge badge-gold">In Progress</div>
+        </div>
+        <table class="dtbl">
+          <thead><tr><th>Subject</th><th>Domain</th><th>CIA%</th></tr></thead>
+          <tbody>
+            <tr><td>MM</td><td class="mono" style="color:var(--muted);">Marketing</td><td class="mono" style="color:#00d6a8;">89.1%</td></tr>
+            <tr><td>HRM</td><td class="mono" style="color:var(--muted);">HR</td><td class="mono">78.2%</td></tr>
+            <tr class="fin"><td>FM ★</td><td class="mono" style="color:var(--muted);">Finance</td><td class="mono" style="color:var(--gold-bright);">89.1%</td></tr>
+            <tr><td>OM</td><td class="mono" style="color:var(--muted);">Operations</td><td class="mono" style="color:#00d6a8;">92.7%</td></tr>
+            <tr><td>BA</td><td class="mono" style="color:var(--muted);">Analytics</td><td class="mono">75.0%</td></tr>
+            <tr><td>MS</td><td class="mono" style="color:var(--muted);">Analytics</td><td class="mono" style="color:#00d6a8;">83.6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <div class="divider-inner">
+    <span class="div-item">Finance 81.36%</span>
+    <span class="div-item">Operations 92.73%</span>
+    <span class="div-item">Marketing 89.09%</span>
+    <span class="div-item">Analytics 79.91%</span>
+    <span class="div-item">HR 74.39%</span>
+    <span class="div-item">FEI 1.0079</span>
+    <span class="div-item">Finance 81.36%</span>
+    <span class="div-item">Operations 92.73%</span>
+    <span class="div-item">Marketing 89.09%</span>
+  </div>
+</div>
+
+<!-- ================================================
+     §04 — DISTINCTION TRACKER
+================================================ -->
+<section class="section" id="distinction">
+  <div class="reveal up">
+    <div class="s-eyebrow"><span class="num">04</span> Distinction Tracker</div>
+    <h2 class="s-title">THRESHOLD <em>Analysis</em></h2>
+  </div>
+
+  <div class="dist-layout">
+    <div class="dist-main reveal left">
+      <div class="c-label" style="margin-bottom:1.2rem;">Distinction Gauge — Current vs Target (75%)</div>
+      <div class="big-gauge-wrap">
+        <canvas id="gaugeChart"></canvas>
+      </div>
+
+      <!-- Three stats -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);margin-top:0.5rem;">
+        <div style="background:var(--panel);padding:1.2rem;text-align:center;">
+          <div style="font-size:0.55rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);">Current</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:300;color:#00d6a8;margin-top:0.2rem;">79.67%</div>
+        </div>
+        <div style="background:var(--panel);padding:1.2rem;text-align:center;border-left:1px solid var(--border);border-right:1px solid var(--border);">
+          <div style="font-size:0.55rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);">Target</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:300;color:var(--gold-bright);margin-top:0.2rem;">75.00%</div>
+        </div>
+        <div style="background:var(--panel);padding:1.2rem;text-align:center;">
+          <div style="font-size:0.55rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--muted);">Buffer</div>
+          <div style="font-family:'DM Mono',monospace;font-size:1.8rem;font-weight:300;color:#00d6a8;margin-top:0.2rem;">+4.67pp</div>
+        </div>
+      </div>
+
+      <!-- Subject chip grid -->
+      <div class="c-label" style="margin-top:1.5rem;margin-bottom:0.3rem;">Sem I Subject Tracking</div>
+      <div class="chip-grid">
+        <span class="schip hi">MDBS 85%</span>
+        <span class="schip fin">ACC 81% ★</span>
+        <span class="schip">STATS 76%</span>
+        <span class="schip lo">ECO 74%</span>
+        <span class="schip lo">OB 73%</span>
+        <span class="schip lo">POM 72%</span>
+      </div>
+    </div>
+
+    <div class="dist-side reveal right">
+      <div class="c-label" style="margin-bottom:1rem;">Performance Band Classification</div>
+      <div class="band-list">
+        <div class="band-item">
+          <div class="band-name">Excellence</div>
+          <div class="band-range">≥ 85%</div>
+        </div>
+        <div class="band-item active-band">
+          <div>
+            <div class="band-name active-band-text">Distinction</div>
+            <div style="font-size:0.58rem;color:var(--gold);margin-top:0.15rem;">← You are here · 79.67%</div>
+          </div>
+          <div class="band-range" style="color:var(--gold);">75–84.99%</div>
+        </div>
+        <div class="band-item">
+          <div class="band-name">First Class</div>
+          <div class="band-range">60–74.99%</div>
+        </div>
+        <div class="band-item">
+          <div class="band-name">Second Class</div>
+          <div class="band-range">50–59.99%</div>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem;padding:1.2rem;background:rgba(200,169,110,0.05);border:1px solid rgba(200,169,110,0.15);border-left:2px solid var(--gold);">
+        <div class="c-label" style="margin-bottom:0.5rem;">Strategic Position</div>
+        <div style="font-size:0.78rem;color:rgba(255,255,255,0.65);line-height:1.65;">
+          Operating <strong style="color:#00d6a8;">+4.67 percentage points</strong> above the 75% distinction floor. The current buffer provides resilience against end-semester underperformance. Next milestone: <strong style="color:var(--gold-bright);">85% Excellence Band</strong>.
+        </div>
+      </div>
+
+      <!-- Visual bar towards excellence -->
+      <div style="margin-top:1.5rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.55rem;color:var(--muted);margin-bottom:0.4rem;">
+          <span>0%</span>
+          <span style="color:var(--gold);">75% Dist.</span>
+          <span style="color:#00d6a8;">79.67% Now</span>
+          <span>85% Excel.</span>
+          <span>100%</span>
+        </div>
+        <div style="position:relative;height:8px;background:rgba(255,255,255,0.05);border-radius:1px;">
+          <div style="position:absolute;left:0;top:0;height:100%;width:79.67%;background:linear-gradient(90deg,rgba(200,169,110,0.4),#00b894);border-radius:1px;"></div>
+          <div style="position:absolute;left:75%;top:-4px;width:2px;height:16px;background:var(--gold);"></div>
+          <div style="position:absolute;left:79.67%;top:-4px;width:2px;height:16px;background:#00b894;"></div>
+          <div style="position:absolute;left:85%;top:-4px;width:2px;height:16px;background:rgba(255,255,255,0.2);"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================
+     §05 — CONSISTENCY INDEX
+================================================ -->
+<section class="section" id="consistency">
+  <div class="reveal up">
+    <div class="s-eyebrow"><span class="num">05</span> Performance Consistency Index</div>
+    <h2 class="s-title">SIGNAL & <em>Variance</em></h2>
+  </div>
+
+  <div class="consist-grid">
+    <!-- Mean -->
+    <div class="consist-card reveal up delay-1">
+      <div class="c-label">Mean Score (μ)</div>
+      <div class="stat-display">
+        <div class="big-n">80<span class="accent">.73</span><span style="font-size:2.5rem;opacity:0.4">%</span></div>
+        <div class="annotation">12 subjects</div>
+      </div>
+      <div class="c-sub" style="margin-top:0.8rem;">Arithmetic mean across all tracked subjects from both semesters</div>
+      <div class="prog" style="margin-top:1rem;"><div class="prog-inner pg-gold" data-width="80.73"></div></div>
+    </div>
+
+    <!-- Std Dev -->
+    <div class="consist-card reveal up delay-2">
+      <div class="c-label">Standard Deviation (σ)</div>
+      <div class="stat-display">
+        <div class="big-n" style="color:var(--gold-bright);">±7<span class="accent">.09</span></div>
+      </div>
+      <div class="c-sub" style="margin-top:0.8rem;">Controlled variance. Range: 72% – 92.73%</div>
+      <div style="margin-top:1.2rem;padding:0.85rem 1rem;background:rgba(200,169,110,0.07);border-left:2px solid var(--gold);">
+        <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:var(--cream);">Moderate Consistency</div>
+        <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem;">Domain specialisation, not erratic scoring</div>
+      </div>
+    </div>
+
+    <!-- Score dots -->
+    <div class="consist-card reveal up delay-3">
+      <div class="c-label">Score Heatmap · 12 Subjects</div>
+      <div class="dot-grid" style="margin-top:0.75rem;">
+        <div class="dot dot-a" title="MDBS 85%">85</div>
+        <div class="dot dot-c" title="POM 72%">72</div>
+        <div class="dot dot-a" title="ACC 81%">81</div>
+        <div class="dot dot-c" title="ECO 74%">74</div>
+        <div class="dot dot-c" title="OB 73%">73</div>
+        <div class="dot dot-b" title="STATS 76%">76</div>
+        <div class="dot dot-a" title="MM 89%">89</div>
+        <div class="dot dot-b" title="HRM 78%">78</div>
+        <div class="dot dot-a" title="FM 89%">89</div>
+        <div class="dot dot-a" title="OM 93%">93</div>
+        <div class="dot dot-b" title="BA 75%">75</div>
+        <div class="dot dot-a" title="MS 84%">84</div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:0.75rem;flex-wrap:wrap;">
+        <span style="font-size:0.55rem;color:#00d6a8;display:flex;align-items:center;gap:0.3rem;"><span style="width:8px;height:8px;background:#00b894;border-radius:1px;display:inline-block;"></span>≥80%: 7 subjects</span>
+        <span style="font-size:0.55rem;color:var(--gold);display:flex;align-items:center;gap:0.3rem;"><span style="width:8px;height:8px;background:var(--gold);border-radius:1px;display:inline-block;"></span>75–79%: 2 subjects</span>
+        <span style="font-size:0.55rem;color:#ff7675;display:flex;align-items:center;gap:0.3rem;"><span style="width:8px;height:8px;background:rgba(214,48,49,0.7);border-radius:1px;display:inline-block;"></span>&lt;75%: 3 subjects</span>
+      </div>
+    </div>
+
+    <!-- Full-width distribution chart -->
+    <div class="consist-wide reveal up delay-1">
+      <div class="c-label" style="margin-bottom:0.75rem;">Score Distribution — All 12 Subjects (Ranked Highest → Lowest)</div>
+      <div class="consist-chart-wrap">
+        <canvas id="distChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================
+     §06 — STRATEGIC INSIGHTS
+================================================ -->
+<section class="section" id="insights">
+  <div class="reveal up">
+    <div class="s-eyebrow"><span class="num">06</span> Performance Intelligence Briefing</div>
+    <h2 class="s-title">STRATEGIC <em>Intelligence</em></h2>
+  </div>
+
+  <div class="insights-wrap">
+    <!-- Insights list -->
+    <div class="insight-panel reveal left">
+      <div class="c-label" style="margin-bottom:0.3rem;">Executive Academic Review</div>
+
+      <div class="insight-entry">
+        <span class="in-num">01</span>
+        <div class="in-body"><strong>Upward academic momentum confirmed.</strong> The transition from Semester I (76.83%) to Semester II CIA performance (85.08%) represents a compounding growth rate of +10.73% — consistent with accelerating academic profiles.</div>
+      </div>
+      <div class="insight-entry">
+        <span class="in-num">02</span>
+        <div class="in-body"><strong>Finance domain demonstrates specialisation strength.</strong> A Finance Excellence Index of 1.0079 confirms that Finance subjects systematically outperform the overall average. FM (89.1%) and ACC (81%) form a quantitative foundation for professional differentiation.</div>
+      </div>
+      <div class="insight-entry">
+        <span class="in-num">03</span>
+        <div class="in-body"><strong>Distinction threshold secured with strategic buffer.</strong> Operating at 79.67% — 4.67 percentage points above the 75% threshold — establishes a meaningful safety margin while leaving room to advance toward the 85%+ excellence band.</div>
+      </div>
+      <div class="insight-entry">
+        <span class="in-num">04</span>
+        <div class="in-body"><strong>Performance trajectory reflects compounding growth.</strong> σ = 7.09 across 12 subjects indicates controlled variance. 7 of 12 subjects (58.3%) are above 80% — high performance is becoming the modal, not the outlier.</div>
+      </div>
+      <div class="insight-entry">
+        <span class="in-num">05</span>
+        <div class="in-body"><strong>HR & People Management is the primary remediation zone.</strong> A domain average of 74.39% (POM 72%, OB 73%, HRM 78.2%) sits below the distinction threshold. Targeted improvement of 5–8pp would substantially elevate the CGPA.</div>
+      </div>
+      <div class="insight-entry" style="border:none;">
+        <span class="in-num">06</span>
+        <div class="in-body"><strong>Operational and marketing excellence signals broad capability.</strong> Operations (92.73%) and Marketing (89.09%) complement the Finance specialisation and create a diversified academic value proposition.</div>
+      </div>
+
+      <div class="quote-block">
+        <div class="quote-text">"Academic performance is not a snapshot — it is a compounding portfolio of deliberate choices."</div>
+        <div class="quote-attr">Performance Intelligence System · The Renaissance Edition · MBA 2024–25</div>
+      </div>
+    </div>
+
+    <!-- Right: actions + summary -->
+    <div class="insight-panel reveal right" style="display:flex;flex-direction:column;gap:0;">
+      <div style="flex:1;">
+        <div class="c-label" style="margin-bottom:0.75rem;">Priority Action Matrix</div>
+        <div class="priority-list">
+          <div class="priority-item">
+            <span class="pi-icon" style="color:#00d6a8;">→</span>
+            <div class="pi-text">Protect Finance domain lead through end-semester preparation for ACC, ECO, and FM</div>
+          </div>
+          <div class="priority-item">
+            <span class="pi-icon" style="color:var(--gold);">→</span>
+            <div class="pi-text">Lift HR domain average (74.39%) above the 75% distinction floor — focus on POM and OB end-sem</div>
+          </div>
+          <div class="priority-item">
+            <span class="pi-icon" style="color:var(--gold);">→</span>
+            <div class="pi-text">Maintain Sem II CIA trajectory (85.08%) through rigorous end-semester execution</div>
+          </div>
+          <div class="priority-item" style="opacity:0.6;">
+            <span class="pi-icon" style="color:var(--muted);">→</span>
+            <div class="pi-text">Target 85%+ overall to enter Excellence band by Semester III</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary grid -->
+      <div>
+        <div class="c-label" style="margin-top:2rem;margin-bottom:0.5rem;">Intelligence Summary</div>
+        <div class="summary-grid">
+          <div class="sg-cell">
+            <div class="sg-n" style="color:#00d6a8;">79.67%</div>
+            <div class="sg-l">Overall</div>
+          </div>
+          <div class="sg-cell">
+            <div class="sg-n" style="color:var(--gold-bright);">8.39</div>
+            <div class="sg-l">CGPA</div>
+          </div>
+          <div class="sg-cell">
+            <div class="sg-n" style="color:#00d6a8;">+10.73%</div>
+            <div class="sg-l">Semester Growth</div>
+          </div>
+          <div class="sg-cell">
+            <div class="sg-n" style="color:var(--gold-bright);">1.0079</div>
+            <div class="sg-l">Finance FEI</div>
+          </div>
+          <div class="sg-cell">
+            <div class="sg-n">7/12</div>
+            <div class="sg-l">Above 80%</div>
+          </div>
+          <div class="sg-cell">
+            <div class="sg-n">±7.09</div>
+            <div class="sg-l">Std Deviation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Renaissance thesis box -->
+      <div style="margin-top:1px;padding:1.5rem;background:var(--gold);position:relative;overflow:hidden;">
+        <div style="position:absolute;right:-1rem;bottom:-2rem;font-family:'Bebas Neue',sans-serif;font-size:8rem;color:rgba(0,0,0,0.08);line-height:1;pointer-events:none;">MBA</div>
+        <div style="font-size:0.58rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:rgba(0,0,0,0.5);margin-bottom:0.5rem;">The Renaissance Thesis</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2rem;font-weight:300;color:var(--black);line-height:1.45;position:relative;z-index:1;">
+          A new world of academic performance. Not just a transcript — a performance intelligence system.
+        </div>
+        <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:rgba(0,0,0,0.45);margin-top:0.75rem;">MBA · Winter 2025 · Distinction Secured</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================
+     FOOTER
+================================================ -->
+<footer class="reveal up">
+  <div class="foot-logo">
+    RENAISSANCE EDITION
+    <span>Academic Performance Intelligence · MBA 2024–25</span>
+  </div>
+  <div class="foot-center">
+    All data hardcoded from verified marksheet<br/>
+    No projections · No estimates · No backend<br/>
+    Computed: February 2025
+  </div>
+  <div class="foot-right">
+    Overall: 79.67% · CGPA: 8.39<br/>
+    Finance FEI: 1.0079<br/>
+    Distinction: Secured
+  </div>
+</footer>
+
+<!-- ================================================
+     JAVASCRIPT
+================================================ -->
+<script>
+/* ─── CURSOR ─── */
+const cur=document.getElementById('cursor');
+const ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12;
+  ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+document.querySelectorAll('a,button,.cmd-card,.insight-entry,.priority-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cur.style.transform='translate(-50%,-50%) scale(2.5)';
+    ring.style.width='60px';ring.style.height='60px';
+    ring.style.opacity='0.5';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cur.style.transform='translate(-50%,-50%) scale(1)';
+    ring.style.width='36px';ring.style.height='36px';
+    ring.style.opacity='1';
+  });
+});
+
+/* ─── LOADER ─── */
+window.addEventListener('load',()=>{
+  const bar=document.getElementById('loader-bar');
+  const loader=document.getElementById('loader');
+  setTimeout(()=>{bar.style.width='100%';},50);
+  setTimeout(()=>{loader.classList.add('done');},2000);
+});
+
+/* ─── SCROLL REVEAL ─── */
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:0.07,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ─── PROGRESS BARS (animate on reveal) ─── */
+const progObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const fills=e.target.querySelectorAll('.prog-inner[data-width]');
+      fills.forEach(f=>{
+        setTimeout(()=>{f.style.width=f.dataset.width+'%';},200);
+      });
+      progObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.cmd-card,.sem-row,.sem-card,.growth-right,.growth-left').forEach(el=>progObs.observe(el));
+/* Also init all progs to 0 */
+document.querySelectorAll('.prog-inner[data-width]').forEach(f=>{f.style.width='0%';});
+
+/* ─── NAV ACTIVE ─── */
+const sects=document.querySelectorAll('section[id]');
+const navAs=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let cur2='';
+  sects.forEach(s=>{if(window.scrollY>=s.offsetTop-120)cur2=s.id;});
+  navAs.forEach(a=>{a.classList.toggle('active',a.getAttribute('href')==='#'+cur2);});
+},{ passive:true });
+
+/* ─── CHART DEFAULTS ─── */
+Chart.defaults.color='rgba(255,255,255,0.3)';
+Chart.defaults.borderColor='rgba(255,255,255,0.07)';
+Chart.defaults.font.family="'DM Mono',monospace";
+Chart.defaults.font.size=10;
+
+/* ─── GROWTH BAR ─── */
+new Chart(document.getElementById('growthChart'),{
+  type:'bar',
+  data:{
+    labels:['Semester I\n(Complete)','Semester II\n(CIA Phase)'],
+    datasets:[{
+      data:[76.83,85.08],
+      backgroundColor:['rgba(200,169,110,0.3)','rgba(0,184,148,0.35)'],
+      borderColor:['rgba(200,169,110,0.8)','rgba(0,184,148,0.9)'],
+      borderWidth:1.5,
+      borderRadius:2,
+      borderSkipped:false
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#111',borderColor:'rgba(255,255,255,0.08)',borderWidth:1,padding:12,
+        callbacks:{label:c=>` ${c.raw.toFixed(2)}%`}
+      }
+    },
+    scales:{
+      x:{grid:{display:false},ticks:{color:'rgba(255,255,255,0.3)'},border:{color:'rgba(255,255,255,0.06)'}},
+      y:{min:60,max:100,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(255,255,255,0.3)',callback:v=>v+'%'},border:{color:'rgba(255,255,255,0.06)'}}
+    }
+  },
+  plugins:[{
+    id:'tl',
+    afterDraw(c){
+      const{ctx,scales:{x,y}}=c;
+      const yv=y.getPixelForValue(75);
+      ctx.save();
+      ctx.strokeStyle='rgba(200,169,110,0.6)';ctx.lineWidth=1;ctx.setLineDash([5,4]);
+      ctx.beginPath();ctx.moveTo(x.left,yv);ctx.lineTo(x.right,yv);ctx.stroke();
+      ctx.fillStyle='rgba(200,169,110,0.7)';ctx.font='10px DM Mono,monospace';
+      ctx.fillText('Distinction 75%',x.left+6,yv-6);
+      ctx.restore();
+    }
+  }]
+});
+
+/* ─── RADAR ─── */
+new Chart(document.getElementById('radarChart'),{
+  type:'radar',
+  data:{
+    labels:['Finance','Marketing','Operations','Analytics','HR'],
+    datasets:[
+      {
+        label:'Domain Avg',
+        data:[81.36,89.09,92.73,79.91,74.39],
+        backgroundColor:'rgba(200,169,110,0.08)',
+        borderColor:'rgba(200,169,110,0.65)',
+        borderWidth:1.5,
+        pointBackgroundColor:['#c8a96e','rgba(0,184,148,0.8)','rgba(0,184,148,0.8)','rgba(255,255,255,0.4)','rgba(214,48,49,0.6)'],
+        pointRadius:[5,3,3,3,4],pointHoverRadius:7
+      },
+      {
+        label:'Distinction 75%',
+        data:[75,75,75,75,75],
+        backgroundColor:'transparent',
+        borderColor:'rgba(255,255,255,0.08)',
+        borderWidth:1,
+        borderDash:[4,4],
+        pointRadius:0
+      }
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:'#111',borderColor:'rgba(255,255,255,0.08)',borderWidth:1,padding:10,callbacks:{label:c=>` ${c.raw.toFixed(2)}%`}}
+    },
+    scales:{
+      r:{
+        min:60,max:100,
+        grid:{color:'rgba(255,255,255,0.05)'},
+        angleLines:{color:'rgba(255,255,255,0.04)'},
+        ticks:{backdropColor:'transparent',color:'rgba(255,255,255,0.2)',stepSize:10,callback:v=>v+'%'},
+        pointLabels:{
+          color:c=>c.label==='Finance'?'#e8c97e':c.label==='HR'?'rgba(214,48,49,0.8)':'rgba(255,255,255,0.5)',
+          font:{size:11,family:"'Barlow',sans-serif",weight:'600'}
+        }
+      }
+    }
+  }
+});
+
+/* ─── GAUGE ─── */
+new Chart(document.getElementById('gaugeChart'),{
+  type:'doughnut',
+  data:{
+    datasets:[
+      {data:[79.67,20.33],backgroundColor:['rgba(200,169,110,0.75)','rgba(255,255,255,0.04)'],borderWidth:0,circumference:180,rotation:270},
+      {data:[75,25],backgroundColor:['rgba(255,255,255,0.12)','rgba(255,255,255,0.025)'],borderWidth:0,circumference:180,rotation:270}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'70%',
+    plugins:{legend:{display:false},tooltip:{enabled:false}}
+  },
+  plugins:[{
+    id:'gc',
+    afterDraw(c){
+      const{ctx,chartArea:{top,left,bottom,right}}=c;
+      const cx=(left+right)/2,cy=(top+bottom)/2+24;
+      ctx.save();
+      ctx.fillStyle='rgba(255,255,255,0.88)';
+      ctx.font="300 2.4rem 'DM Mono',monospace";
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('79.67%',cx,cy);
+      ctx.fillStyle='rgba(255,255,255,0.3)';
+      ctx.font="700 0.55rem 'Barlow',sans-serif";
+      ctx.letterSpacing='0.18em';
+      ctx.fillText('CURRENT',cx,cy+32);
+      ctx.restore();
+    }
+  }]
+});
+
+/* ─── DISTRIBUTION ─── */
+(()=>{
+  const subs=[
+    {c:'OM',v:92.73,d:'Operations'},{c:'MM',v:89.09,d:'Marketing'},
+    {c:'FM',v:89.09,d:'Finance'},{c:'MDBS',v:85,d:'Analytics'},
+    {c:'MS',v:83.64,d:'Analytics'},{c:'ACC',v:81,d:'Finance'},
+    {c:'HRM',v:78.18,d:'HR'},{c:'STATS',v:76,d:'Analytics'},
+    {c:'BA',v:75,d:'Analytics'},{c:'ECO',v:74,d:'Finance'},
+    {c:'OB',v:73,d:'HR'},{c:'POM',v:72,d:'HR'},
+  ].sort((a,b)=>b.v-a.v);
+  const cm={Finance:'rgba(200,169,110,0.65)',Marketing:'rgba(0,184,148,0.5)',Operations:'rgba(0,184,148,0.7)',Analytics:'rgba(42,63,95,0.65)',HR:'rgba(214,48,49,0.5)'};
+  new Chart(document.getElementById('distChart'),{
+    type:'bar',
+    data:{
+      labels:subs.map(s=>s.c),
+      datasets:[{data:subs.map(s=>s.v),backgroundColor:subs.map(s=>cm[s.d]),borderRadius:2,borderSkipped:false}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#111',borderColor:'rgba(255,255,255,0.08)',borderWidth:1,padding:10,
+          callbacks:{label:c=>{const s=subs[c.dataIndex];return ` ${s.v.toFixed(1)}% · ${s.d}`;}}
+        }
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{color:'rgba(255,255,255,0.3)'},border:{color:'rgba(255,255,255,0.05)'}},
+        y:{min:60,max:100,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'rgba(255,255,255,0.3)',callback:v=>v+'%'},border:{color:'rgba(255,255,255,0.05)'}}
+      }
+    },
+    plugins:[{
+      id:'ml',
+      afterDraw(c){
+        const{ctx,scales:{x,y}}=c;
+        const yv=y.getPixelForValue(80.73);
+        ctx.save();
+        ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(x.left,yv);ctx.lineTo(x.right,yv);ctx.stroke();
+        ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='9px DM Mono,monospace';
+        ctx.fillText('μ = 80.73%',x.right-68,yv-5);
+        ctx.restore();
+      }
+    }]
+  });
+})();
+</script>
+</body>
+</html>
